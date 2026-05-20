@@ -1,0 +1,81 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-1.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+
+
+
+model Intern {
+  id                String       @id @default(cuid())
+  full_name         String
+  email             String       @unique
+  phone             String
+  intern_type String
+  college           String
+  branch            String
+  graduation_year   Int
+  cgpa              Float
+  twelfth_marks     Float?
+  tenth_marks       Float?
+  reference_name    String?
+  skills            String
+  preferred_domain  String
+  start_date        DateTime
+  duration_months   Int
+  status            String @default("Applied")
+  assigned_guide_id String?
+  project_title     String?
+  project_details   String?
+  created_at        DateTime     @default(now())
+
+  assigned_guide Guide?     @relation(fields: [assigned_guide_id], references: [id])
+  match_logs     MatchLog[]
+
+  @@map("interns")
+}
+
+model Guide {
+  id                     String       @id @default(cuid())
+  full_name              String
+  department             String
+  expertise_domains      String
+  required_skills        String
+  preferred_intern_types String
+  max_capacity           Int          @default(4)
+  is_active              Boolean      @default(true)
+  created_at             DateTime     @default(now())
+
+  interns    Intern[]
+  match_logs MatchLog[]
+
+  @@map("guides")
+}
+
+model MatchLog {
+  id           String    @id @default(cuid())
+  intern_id    String
+  guide_id     String
+  match_score  Float
+  matched_at   DateTime  @default(now())
+  confirmed_at DateTime?
+  completed_at DateTime?
+  notes        String?
+
+  intern Intern @relation(fields: [intern_id], references: [id])
+  guide  Guide  @relation(fields: [guide_id], references: [id])
+
+  @@map("match_logs")
+}
+
+
+
+
+
+
